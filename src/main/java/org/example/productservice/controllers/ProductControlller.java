@@ -37,6 +37,12 @@ public class ProductControlller {
         return productService.addProduct(product);
     }
 
+    @DeleteMapping("/{id}")
+    public Product deleteProductById(@PathVariable("id") Long id) throws ProductNotFoundException {
+        System.out.println("Deleting product with id: " + id);
+        return productService.deleteProductById(id);
+    }
+
 
 //    @ExceptionHandler(ProductNotFoundException.class)
 //    @ResponseStatus(HttpStatus.NOT_FOUND)

@@ -4,10 +4,14 @@ import org.example.productservice.dtos.FakeStoreProductDto;
 import org.example.productservice.exceptions.ProductNotFoundException;
 import org.example.productservice.models.Category;
 import org.example.productservice.models.Product;
+import org.example.productservice.thirdpartyclients.FakeStoreClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RequestCallback;
+import org.springframework.web.client.ResponseExtractor;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.LinkedList;
@@ -16,51 +20,34 @@ import java.util.List;
 @Service("FakeProductService")
 public class FakeStoreProductServiceImpl implements ProductService{
 
-    private RestTemplateBuilder restTemplateBuilder;
-    private String getProductUrl = "https://fakestoreapi.com/products/{id}";
-    private String genericProductsUrl = "https://fakestoreapi.com/products";
+    private FakeStoreClient fakeStoreClient;
 
     @Autowired
-    public FakeStoreProductServiceImpl(RestTemplateBuilder restTemplateBuilder){
-        this.restTemplateBuilder = restTemplateBuilder;
+    public FakeStoreProductServiceImpl(FakeStoreClient fakeStoreClient){
+        this.fakeStoreClient = fakeStoreClient;
     }
     @Override
     public Product getProductById(Long id) throws ProductNotFoundException {
-        RestTemplate restTemplate = restTemplateBuilder.build();
-        ResponseEntity<FakeStoreProductDto> responseEntity =
-            restTemplate.getForEntity(getProductUrl, FakeStoreProductDto.class, id);
-        if(responseEntity.getBody() == null){
-            throw new ProductNotFoundException("Product not found for id: " + id);
-        }
-        return getProductFromFakeStoreProductDto(responseEntity.getBody());
+        return getProductFromFakeStoreProductDto(fakeStoreClient.getProductById(id));
     }
 
     @Override
     public List<Product> getAllProducts() {
-        RestTemplate restTemplate = restTemplateBuilder.build();
-        ResponseEntity<FakeStoreProductDto[]> responseEntity = restTemplate.getForEntity(genericProductsUrl, FakeStoreProductDto[].class);
         List<Product> productsList = new LinkedList<>();
-        for (FakeStoreProductDto fakeStoreProductDto : responseEntity.getBody()) {
+        for (FakeStoreProductDto fakeStoreProductDto : fakeStoreClient.getAllProducts()) {
             productsList.add(getProductFromFakeStoreProductDto(fakeStoreProductDto));
         }
         return productsList;
     }
 
     @Override
-    public void deleteProductById(Long id) {
-
+    public Product deleteProductById(Long id) {
+        return getProductFromFakeStoreProductDto(fakeStoreClient.deleteProductById(id));
     }
 
     @Override
     public Product addProduct(Product product) {
-        RestTemplate restTemplate = restTemplateBuilder.build();
-        ResponseEntity<FakeStoreProductDto> responseEntity =
-            restTemplate.postForEntity(
-                genericProductsUrl,
-                getFakeStoreProductDtoFromProduct(product),
-                FakeStoreProductDto.class
-            );
-        return getProductFromFakeStoreProductDto(responseEntity.getBody());
+        return getProductFromFakeStoreProductDto(fakeStoreClient.addProduct(getFakeStoreProductDtoFromProduct(product)));
     }
 
     @Override
@@ -72,7 +59,7 @@ public class FakeStoreProductServiceImpl implements ProductService{
         Product product = new Product();
         product.setId(fakeStoreProductDto.getId());
         product.setTitle(fakeStoreProductDto.getTitle());
-        product.setDesc(fakeStoreProductDto.getDescription());
+        product.setDescription(fakeStoreProductDto.getDescription());
         product.setPrice(fakeStoreProductDto.getPrice());
         Category category = new Category();
         category.setName(fakeStoreProductDto.getCategory());
@@ -84,7 +71,7 @@ public class FakeStoreProductServiceImpl implements ProductService{
     private FakeStoreProductDto getFakeStoreProductDtoFromProduct(Product product){
         FakeStoreProductDto fakeStoreProductDto = new FakeStoreProductDto();
         fakeStoreProductDto.setTitle(product.getTitle());
-        fakeStoreProductDto.setDescription(product.getDesc());
+        fakeStoreProductDto.setDescription(product.getDescription());
         fakeStoreProductDto.setPrice(product.getPrice());
         fakeStoreProductDto.setCategory(product.getCategory().getName());
         return fakeStoreProductDto;
