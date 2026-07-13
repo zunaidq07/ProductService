@@ -5,6 +5,7 @@ import lombok.Setter;
 import org.example.productservice.models.Category;
 
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter

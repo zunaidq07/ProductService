@@ -3,12 +3,14 @@ package org.example.productservice.controllers;
 import org.example.productservice.dtos.ExceptionDto;
 import org.example.productservice.exceptions.ProductNotFoundException;
 import org.example.productservice.models.Product;
+import org.example.productservice.security.services.AuthenticationService;
 import org.example.productservice.services.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 @RestController
@@ -16,14 +18,26 @@ import java.util.List;
 public class ProductControlller {
 
    private ProductService productService;
+   private AuthenticationService authenticationService;
 
     @Autowired
-    public ProductControlller(@Qualifier("FakeProductService") ProductService productService){
+    public ProductControlller(
+        @Qualifier("productService")
+        ProductService productService,
+        AuthenticationService authenticationService
+    ){
         this.productService = productService;
+        this.authenticationService = authenticationService;
     }
 
     @GetMapping("/{id}")
-    public Product getProductById(@PathVariable("id") Long id) throws ProductNotFoundException {
+    public Product getProductById(
+        @PathVariable("id") Long id
+    ) throws ProductNotFoundException, AccessDeniedException {
+
+//        if(!authenticationService.authenticate(token)) {
+//            throw new AccessDeniedException("You are not authorized");
+//        }
         return productService.getProductById(id);
     }
 
