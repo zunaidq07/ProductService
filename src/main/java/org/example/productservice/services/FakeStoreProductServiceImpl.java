@@ -4,8 +4,10 @@ import org.example.productservice.dtos.FakeStoreProductDto;
 import org.example.productservice.exceptions.ProductNotFoundException;
 import org.example.productservice.models.Category;
 import org.example.productservice.models.Product;
+import org.example.productservice.models.ProductDocument;
 import org.example.productservice.thirdpartyclients.FakeStoreClient;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -52,6 +54,16 @@ public class FakeStoreProductServiceImpl implements ProductService{
     @Override
     public void updateProductById(Long id) {
 
+    }
+
+    @Override
+    public List<ProductDocument> searchByTitle(String title) {
+        return List.of();
+    }
+
+    @Override
+    public Page<Product> getAllProducts(int pageNumber, int pageSize) {
+        return null;
     }
 
     private Product getProductFromFakeStoreProductDto(FakeStoreProductDto fakeStoreProductDto){

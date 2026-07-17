@@ -3,10 +3,12 @@ package org.example.productservice.controllers;
 import org.example.productservice.dtos.ExceptionDto;
 import org.example.productservice.exceptions.ProductNotFoundException;
 import org.example.productservice.models.Product;
+import org.example.productservice.models.ProductDocument;
 import org.example.productservice.security.services.AuthenticationService;
 import org.example.productservice.services.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,8 +44,11 @@ public class ProductControlller {
     }
 
     @GetMapping()
-    public List<Product> getAllProducts(){
-        return productService.getAllProducts();
+    public Page<Product> getAllProducts(
+        @RequestParam("pageNumber" ) int pageNumber,
+        @RequestParam("pageSize") int pageSize
+    ){
+        return productService.getAllProducts(pageNumber, pageSize);
     }
 
     @PostMapping()
@@ -55,6 +60,14 @@ public class ProductControlller {
     public Product deleteProductById(@PathVariable("id") Long id) throws ProductNotFoundException {
         System.out.println("Deleting product with id: " + id);
         return productService.deleteProductById(id);
+    }
+
+    @GetMapping("/search")
+    public List<ProductDocument> searchProducts(
+            @RequestParam String title){
+
+        return productService.searchByTitle(title);
+
     }
 
 
