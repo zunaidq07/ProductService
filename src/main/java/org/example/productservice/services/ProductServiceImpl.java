@@ -5,7 +5,7 @@ import org.example.productservice.models.Product;
 import org.example.productservice.models.ProductDocument;
 import org.example.productservice.repositories.CategoryRepository;
 import org.example.productservice.repositories.ProductRepository;
-import org.example.productservice.repositories.ProductSearchRepository;
+//import org.example.productservice.repositories.ProductSearchRepository;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,25 +20,25 @@ import java.util.Optional;
 
 //@Service
 //with qualifier
-@Primary
+//@Primary
 @Service("productService")
 public class ProductServiceImpl implements ProductService{
 
     private ProductRepository productRepository;
-    private ProductSearchRepository searchRepository;
+//    private ProductSearchRepository searchRepository;
     private CategoryRepository categoryRepository;
     private RestTemplate restTemplate;
 
     public ProductServiceImpl(
         ProductRepository productRepository,
-        ProductSearchRepository productSearchRepository,
+//        ProductSearchRepository productSearchRepository,
         CategoryRepository categoryRepository,
         RestTemplate restTemplate
     ){
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.restTemplate = restTemplate;
-        this.searchRepository = productSearchRepository;
+//        this.searchRepository = productSearchRepository;
     }
 
     @Override
@@ -79,7 +79,7 @@ public class ProductServiceImpl implements ProductService{
         Product savedProduct = this.productRepository.save(product);
         ProductDocument document = toDocument(savedProduct);
 
-        searchRepository.save(document);
+//        searchRepository.save(document);
 
         return savedProduct;
     }
@@ -92,7 +92,8 @@ public class ProductServiceImpl implements ProductService{
     @Override
     public List<ProductDocument> searchByTitle(String title){
 
-        return searchRepository.findByTitleContaining(title);
+//        return searchRepository.findByTitleContaining(title);
+          return null;
 
     }
 

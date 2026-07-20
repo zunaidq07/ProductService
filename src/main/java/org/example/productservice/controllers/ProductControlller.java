@@ -1,6 +1,9 @@
 package org.example.productservice.controllers;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.productservice.dtos.ExceptionDto;
+import org.example.productservice.dtos.SendEmailEventDto;
 import org.example.productservice.exceptions.ProductNotFoundException;
 import org.example.productservice.models.Product;
 import org.example.productservice.models.ProductDocument;
@@ -10,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.file.AccessDeniedException;
@@ -22,24 +26,40 @@ public class ProductControlller {
    private ProductService productService;
    private AuthenticationService authenticationService;
 
+   private KafkaTemplate<String, String> kafkaTemplate;
+   private ObjectMapper objectMapper;
+
     @Autowired
     public ProductControlller(
-        @Qualifier("productService")
+//        @Qualifier("productService")
         ProductService productService,
-        AuthenticationService authenticationService
+        AuthenticationService authenticationService,
+        KafkaTemplate<String, String> kafkaTemplate,
+        ObjectMapper objectMapper
     ){
         this.productService = productService;
         this.authenticationService = authenticationService;
+        this.kafkaTemplate = kafkaTemplate;
+        this.objectMapper = objectMapper;
     }
 
     @GetMapping("/{id}")
     public Product getProductById(
         @PathVariable("id") Long id
-    ) throws ProductNotFoundException, AccessDeniedException {
+    ) throws ProductNotFoundException, AccessDeniedException, JsonProcessingException {
 
 //        if(!authenticationService.authenticate(token)) {
 //            throw new AccessDeniedException("You are not authorized");
 //        }
+        SendEmailEventDto sendEmailEventDto = new SendEmailEventDto();
+        sendEmailEventDto.setTo("zunaidq07@gmail.com");
+        sendEmailEventDto.setFrom("quai.zunaid@gmail.com");
+        sendEmailEventDto.setSubject("Product Deatils");
+        sendEmailEventDto.setBody("Product Delivered");
+
+        kafkaTemplate.send("sendEmail", objectMapper.writeValueAsString(sendEmailEventDto));
+
+
         return productService.getProductById(id);
     }
 
@@ -62,13 +82,11 @@ public class ProductControlller {
         return productService.deleteProductById(id);
     }
 
-    @GetMapping("/search")
-    public List<ProductDocument> searchProducts(
-            @RequestParam String title){
-
-        return productService.searchByTitle(title);
-
-    }
+//    @GetMapping("/search")
+//    public List<ProductDocument> searchProducts(
+//            @RequestParam String title){
+//        return productService.searchByTitle(title);
+//    }
 
 
 //    @ExceptionHandler(ProductNotFoundException.class)
